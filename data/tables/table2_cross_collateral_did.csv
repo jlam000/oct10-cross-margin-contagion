@@ -1,0 +1,9 @@
+specification,outcome,n_obs,pre_treat_mean_bps,pre_ctrl_mean_bps,did_wave1_bps,t_wave1_hac10,did_wave2_bps,t_wave2_hac10,p_wave2_hac10,did_post_bps,t_post_hac10,r2_collapsed_ts
+Pooled Yield Collaterals (USDe+BNSOL+wBETH) vs Fiat (USDC+FDUSD),abs_low_disloc_bps,4800,0.72,15.59,118.24,1.85,2034.44,3.37,0.000763921353831475,147.84,7.71,0.5295
+Pooled Yield Collaterals (USDe+BNSOL+wBETH) vs Fiat (USDC+FDUSD),abs_close_disloc_bps,4800,0.8,14.93,94.98,1.8,1563.72,3.77,0.0001606535006567876,139.96,7.75,0.5743
+USDe/USDT vs Fiat Placebos,abs_low_disloc_bps,2880,0.48,15.59,360.86,1.86,1163.09,3.36,0.0007797211156966139,13.51,4.98,0.5607
+USDe/USDT vs Fiat Placebos,abs_close_disloc_bps,2880,0.59,14.93,279.14,1.78,994.95,3.12,0.001815577037726154,11.29,5.09,0.5382
+BNSOL/SOL vs Fiat Placebos,abs_low_disloc_bps,2880,0.37,15.59,5.66,0.92,2379.88,3.16,0.001602849210043207,235.03,7.58,0.4273
+BNSOL/SOL vs Fiat Placebos,abs_close_disloc_bps,2880,0.46,14.93,11.85,2.18,1604.53,3.41,0.0006573915381119589,223.05,7.63,0.4134
+wBETH/ETH vs Fiat Placebos,abs_low_disloc_bps,2880,1.32,15.59,-11.79,-1.66,2560.36,3.04,0.0023852992590810743,194.98,7.87,0.4605
+wBETH/ETH vs Fiat Placebos,abs_close_disloc_bps,2880,1.36,14.93,-6.07,-2.07,2091.66,3.15,0.001649231898143581,185.54,7.84,0.4405

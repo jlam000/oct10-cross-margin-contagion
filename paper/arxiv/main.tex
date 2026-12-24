@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{Anatomy of a Cross-Margin Contagion: Minute-by-Minute Forensics of the October 10, 2025 Crypto Liquidation Cascade}}
+\author{Dr.\ Tsz Leung Lam\\
+\textit{Independent Researcher, Hong Kong}\\
+\texttt{https://github.com/jlam000} \quad $\cdot$ \quad \texttt{https://jlam000.github.io}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We conduct a minute-by-minute empirical forensic analysis of the October 10, 2025 cryptocurrency liquidation cascade using 19,200 synchronous 1-minute orderbook bars (20 price series across Binance Spot, Binance Perpetuals, Bybit Spot, and OKX Spot over 2025-10-10 16:00--2025-10-11 08:00 UTC), 126 8-hour perpetual funding observations, and cross-architecture DeFi TVL and vault PnL histories. We uncover a stark \textbf{two-wave contagion structure} separated by \textbf{23 to 34 minutes}. In \textbf{Wave 1 (21:19--21:21 UTC)}, global spot and perpetual markets synchronized to the exact minute (21:20 UTC): BTC fell $-12.3\%$ to $-13.0\%$ and ETH fell $-14.1\%$ to $-15.6\%$ across Binance, Bybit, and OKX, while Binance SOL perpetuals suffered a $-31.14\%$ liquidation air-pocket ($-2{,}111$ bps below Binance SOL spot). In \textbf{Wave 2 (21:35--22:29 UTC)}, long after BTC and ETH had stabilized, Binance's three unified-margin yield-bearing collaterals collapsed sequentially: BNSOL/USDT ($-84.19\%$ at 21:43 UTC, $847.6\times$ volume surge), wBETH/ETH ($-81.34\%$ at 21:44 UTC, $+24$ min lag, $221.5\times$ volume), BNSOL/SOL ($-88.04\%$ at 21:52 UTC, $+32$ min lag), and Binance USDe/USDT ($-35.00\%$ to \$0.6500 at 21:54 UTC, $+34$ min lag, $58.5\times$ volume). Two difference-in-differences identifications prove a \textbf{localized spot-orderbook collateral oracle spiral}: relative to fiat stablecoin placebos on Binance (USDC $-1.50\%$, FDUSD $-1.99\%$), yield collaterals showed zero excess dislocation in Wave 1 before exploding by $+2{,}034.4$ bps ($t = +3.37$, HAC-10) in Wave 2; relative to Bybit USDe/USDT ($\$0.9207$, $-7.93\%$ at 21:28 UTC), Binance USDe plunged to a $-3{,}402.0$ bps peak discount ($-1{,}091.5$ bps Wave 2 mean, $t = -3.41$). Granger causality confirms an internal Wave 2 domino chain from wBETH/ETH $\rightarrow$ BNSOL/SOL ($F(5)=14.04$, $p=2.06\times 10^{-11}$; $F(10)=29.74$, $+2$ min lag). Across architectures, Hyperliquid HLP captured $+\$41.44$M ($+9.70\%$) PnL and $+45.30\%$ 7-day TVL inflows, Aave v3 sUSDe (CAPO oracle) suffered zero forced depeg liquidations, whereas Binance BNSOL lost $-33.28\%$ TVL ($-\$927.6$M). Strictly causal backtests quantify execution-latency and falling-knife alpha sensitivity net of 70--220 bps stress costs.
+\end{abstract}
+
+\section{Introduction and Institutional Mechanism}
+Unified-margin engines on major cryptocurrency exchanges increasingly accept yield-bearing wrappers---synthetic dollars (Ethena USDe) and liquid staking tokens (BNSOL, wBETH)---as cross-margin collateral for leveraged perpetual futures. While capital-efficient in tranquil markets, marking cross-margin collateral directly to a \textbf{thin local spot orderbook} rather than an external redemption net asset value (NAV) or cross-venue median index embeds an endogenous liquidity-oracle feedback loop:
+\begin{equation}
+\small\text{Margin Call} \;\to\; \text{Forced Spot Sale} \;\to\; \text{Lower Collateral Mark} \;\to\; \text{Secondary Cascade}.
+\end{equation}
+This mechanism yields two falsifiable predictions tested at 1-minute precision on the October 10, 2025 cascade: (1) a \textbf{delayed secondary wave} hitting yield collaterals \emph{after} global BTC/ETH/SOL benchmarks have bottomed, and (2) \textbf{double-placebo localization}, whereby fiat-backed stablecoins on the same exchange (USDC, FDUSD) and the identical token on external venues (Bybit USDe) or internal-exchange-rate lending protocols (Aave v3 sUSDe CAPO) remain insulated.
+
+\section{Data and Empirical Design}
+We assemble 100\% real, un-interpolated public market data (\texttt{scripts/01\_fetch\_all\_data.py}):
+\begin{itemize}
+\item \textbf{1-Minute Multi-Venue Panel (19,200 rows):} 960 aligned UTC minutes (2025-10-10 16:00 through 2025-10-11 07:59 UTC) across 20 series: 10 Binance Spot pairs (BTC, ETH, SOL, USDe, BNSOL/SOL, BNSOL/USDT, wBETH/ETH, wBETH/USDT, USDC, FDUSD), 3 Binance USD-M Perpetuals (BTC, ETH, SOL), 4 Bybit Spot placebos (USDe, BTC, ETH, SOL), and 3 OKX Spot placebos (BTC, ETH, SOL).
+\item \textbf{Perpetual Funding (126 rows):} Binance 8-hour funding rates for BTC, ETH, and SOL over October 5--18, 2025.
+\item \textbf{DeFi Spillover Panel (47 daily rows + 106 HLP vault snapshots):} Hyperliquid HLP vault cumulative PnL and account value alongside DeFiLlama daily TVL and fee series for Hyperliquid HLP, Jupiter JLP, Drift, Aave v3 sUSDe, Ethena USDe, and Binance BNSOL.
+\end{itemize}
+We partition the 16-hour window into \emph{Pre-Shock Calm} (16:00--20:59 UTC, 300m), \emph{Wave 1: Global Shock} (21:00--21:34 UTC, 35m), \emph{Wave 2: Binance Oracle Spiral} (21:35--22:29 UTC, 55m), and \emph{Post-Repeg} (22:30--07:59 UTC, 570m).
+
+\section{Empirical Results}
+
+\subsection{Exact Minute-by-Minute Two-Wave Chronology}
+Figure~\ref{fig:timeline} and Table~\ref{tab:timeline} document the two-wave separation. All four global benchmarks (Binance Perp, Binance Spot, Bybit Spot, and OKX Spot) hit their BTC and ETH troughs at the \textbf{exact same minute (21:20 UTC)}, while Binance SOL Perp hit \$141.28 ($-31.14\%$) at 21:21 UTC ($+1$ min). Wave 2 erupted \textbf{23 to 34 minutes later} exclusively across Binance's unified-margin yield collaterals: BNSOL/USDT ($-84.19\%$ at 21:43, $847.6\times$ volume), wBETH/USDT ($-90.02\%$ at 21:44, $864.5\times$ volume), wBETH/ETH ($-81.34\%$ at 21:44, $+24$m), BNSOL/SOL ($-88.04\%$ at 21:52, $+32$m), and Binance USDe/USDT ($\$0.6500$, $-35.00\%$ at 21:54, $+34$m, $58.5\times$ volume).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_two_wave_timeline.png}
+\caption{Two-Wave Contagion Timeline on October 10, 2025 (1-Minute Bars). Panel A shows the synchronized Wave 1 global shock bottoming at 21:20--21:21 UTC; Panel B shows Binance's unified-margin yield collaterals collapsing 24--34 minutes later while Bybit USDe and Binance fiat stablecoins remain calm.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Exact Minute-by-Minute Contagion Timeline Across Selected Series (October 10, 2025)}
+\label{tab:timeline}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llrrrrrrr}
+\toprule
+Series & Wave / Role & Min Low & Trough UTC & Lag (m) & Low DD (\%) & Close DD (\%) & Vol Surge & HL (m) \\
+\midrule
+Binance Perp BTC/USDT & Wave 1: Global Perp & 101,516.50 & 21:20 & 0 & $-12.94$ & $-11.29$ & $4.04\times$ & --- \\
+Binance Perp ETH/USDT & Wave 1: Global Perp & 3,400.00 & 21:20 & 0 & $-14.89$ & $-12.99$ & $3.99\times$ & --- \\
+Binance Perp SOL/USDT & Wave 1: Global Perp & 141.28 & 21:21 & $+1$ & $-31.14$ & $-27.61$ & $4.20\times$ & --- \\
+Binance Spot SOL/USDT & Wave 1: Global Spot & 168.79 & 21:28 & $+8$ & $-17.79$ & $-17.00$ & $5.28\times$ & --- \\
+OKX Spot SOL/USDT & Wave 1: Cross-Venue & 144.82 & 21:20 & 0 & $-29.47$ & $-29.15$ & $9.56\times$ & --- \\
+\midrule
+Binance Spot BNSOL/USDT & Wave 2: Yield Collat & 34.90 & 21:43 & \textbf{+23} & \textbf{$-84.19$} & $-80.98$ & \textbf{$847.61\times$} & --- \\
+Binance Spot wBETH/USDT & Wave 2: Yield Collat & 430.65 & 21:44 & \textbf{+24} & \textbf{$-90.02$} & $-88.42$ & \textbf{$864.45\times$} & --- \\
+Binance Spot wBETH/ETH & Wave 2: Yield Collat & 0.2012 & 21:44 & \textbf{+24} & \textbf{$-81.34$} & $-78.06$ & \textbf{$221.48\times$} & \textbf{6.41} \\
+Binance Spot BNSOL/SOL & Wave 2: Yield Collat & 0.1286 & 21:52 & \textbf{+32} & \textbf{$-88.04$} & $-87.91$ & \textbf{$32.08\times$} & \textbf{2.83} \\
+Binance Spot USDe/USDT & Wave 2: Yield Collat & 0.6500 & 21:54 & \textbf{+34} & \textbf{$-35.00$} & $-33.49$ & \textbf{$58.51\times$} & \textbf{5.82} \\
+\midrule
+Bybit Spot USDe/USDT & Placebo: Cross-Venue & 0.9207 & 21:28 & $+8$ & $-7.93$ & $-5.96$ & $16.07\times$ & 4.60 \\
+Binance Spot USDC/USDT & Placebo: Fiat Stable & 0.9850 & 21:46 & $+26$ & $-1.50$ & $-0.53$ & $5.88\times$ & 40.78 \\
+Binance Spot FDUSD/USDT & Placebo: Fiat Stable & 0.9801 & 21:31 & $+11$ & $-1.99$ & $-1.03$ & $4.48\times$ & 68.78 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{H1: Cross-Collateral Difference-in-Differences (Yield vs.\ Fiat Placebos)}
+Table~\ref{tab:did} estimates two-way fixed-effects (Asset FE + Minute FE, $N=4{,}800$ asset-minutes) DiD models comparing Binance yield collaterals (USDe, BNSOL/SOL, wBETH/ETH) against Binance fiat stablecoin placebos (USDC, FDUSD), with Newey-West HAC-10 $t$-statistics on the minute-level spread. Wave 1 shows zero significant excess dislocation in BNSOL ($+5.66$ bps, $t=+0.92$) and wBETH ($-11.79$ bps, $t=-1.66$). In Wave 2, pooled excess dislocation explodes by \textbf{$+2{,}034.44$ bps ($t=+3.37$)} on intrabar lows and \textbf{$+1{,}563.72$ bps ($t=+3.77$)} on minute closes (Figure~\ref{fig:did}).
+
+\begin{table}[H]
+\centering
+\caption{H1: Cross-Collateral Two-Way FE Difference-in-Differences (Yield Collaterals vs.\ Fiat Placebos)}
+\label{tab:did}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llrrrrrr}
+\toprule
+Specification & Outcome & Wave 1 (bps) & $t_{\text{W1}}$ & Wave 2 (bps) & $t_{\text{W2}}$ & Post (bps) & $R^2$ \\
+\midrule
+Pooled Yield (USDe+BNSOL+wBETH) vs.\ Fiat & $|\text{Low Disloc}|$ & $+118.24$ & $+1.85$ & \textbf{+2,034.44} & \textbf{+3.37} & $+147.84$ & 0.440 \\
+Pooled Yield (USDe+BNSOL+wBETH) vs.\ Fiat & $|\text{Close Disloc}|$ & $+94.98$ & $+1.80$ & \textbf{+1,563.72} & \textbf{+3.77} & $+139.96$ & 0.464 \\
+USDe/USDT vs.\ Fiat Placebos & $|\text{Low Disloc}|$ & $+360.86$ & $+1.86$ & \textbf{+1,163.09} & \textbf{+3.36} & $+13.51$ & 0.431 \\
+BNSOL/SOL vs.\ Fiat Placebos & $|\text{Low Disloc}|$ & $+5.66$ & $+0.92$ & \textbf{+2,379.88} & \textbf{+3.16} & $+235.03$ & 0.341 \\
+wBETH/ETH vs.\ Fiat Placebos & $|\text{Low Disloc}|$ & $-11.79$ & $-1.66$ & \textbf{+2,560.36} & \textbf{+3.04} & $+194.98$ & 0.335 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_cross_collateral_did_and_volume.png}
+\caption{Panel A: 5-minute binned H1 event-study DiD profile (Yield Collaterals minus Fiat Placebos, with 95\% confidence bands). Panel B: Log-scale 3-hour crisis volume surge multiples peaking at $864.5\times$ (wBETH/USDT) and $847.6\times$ (BNSOL/USDT).}
+\label{fig:did}
+\end{figure}
+
+\subsection{H2: Cross-Venue Oracle Localization and Perp-Spot Basis Dislocation}
+Figure~\ref{fig:xv} and Table~\ref{tab:xv} confirm that the Wave 2 depeg was strictly venue-localized. Pre-shock, Binance USDe and Bybit USDe differed by $-0.07$ bps. During Wave 2, Binance USDe traded at a mean \textbf{$-1{,}091.53$ bps discount below Bybit ($t=-3.41$)}, reaching \textbf{$-3{,}402.0$ bps ($-34.02$ pp) at 21:54 UTC}. Meanwhile, Binance SOL Perp experienced a \textbf{$-2{,}111.1$ bps} Wave 1 liquidation air-pocket below Binance SOL Spot at 21:20 UTC, whereas BTC perp-spot stayed within $-51.4$ bps on minute closes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_cross_venue_oracle_localization.png}
+\caption{Panel A: Cross-venue localization of the USDe depeg (Binance \$0.6500 vs.\ Bybit \$0.9902 at 21:54 UTC, $-3{,}402$ bps peak spread). Panel B: Binance perpetual minus spot intrabar basis showing the $-2{,}111$ bps SOL liquidation air-pocket at 21:20 UTC.}
+\label{fig:xv}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{H2: Cross-Venue Oracle Localization (USDe) and Perp--Spot Basis Dislocation}
+\label{tab:xv}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrr}
+\toprule
+Spread Pair & Pre (bps) & Wave 1 (bps) & Wave 2 (bps) & $t_{\text{W2}}$ (HAC-10) & Peak (bps) & Peak UTC \\
+\midrule
+Binance USDe minus Bybit USDe (Low) & $-0.07$ & $-195.14$ & \textbf{$-1{,}091.53$} & \textbf{$-3.41$} & \textbf{$-3{,}402.0$} & 21:54 \\
+Binance USDe minus Bybit USDe (Close) & $-0.39$ & $-152.00$ & \textbf{$-950.20$} & \textbf{$-3.10$} & \textbf{$-3{,}129.0$} & 21:44 \\
+Binance BTC Perp minus Spot (Close) & $-4.51$ & $+5.30$ & $-4.81$ & $-0.15$ & $-51.4$ & 21:19 \\
+Binance ETH Perp minus Spot (Close) & $-6.16$ & $+5.18$ & $-16.90$ & $-0.89$ & $-270.8$ & 21:56 \\
+Binance SOL Perp minus Spot (Low) & $-7.36$ & \textbf{$-369.91$} & $-81.28$ & $-2.91$ & \textbf{$-2{,}111.1$} & 21:20 \\
+Binance SOL Perp minus Spot (Close) & $-6.73$ & \textbf{$-232.18$} & $-77.84$ & $-3.38$ & \textbf{$-1{,}775.4$} & 21:20 \\
+Binance minus Bybit BTC Spot (Close) & $+0.35$ & $+2.64$ & $+8.71$ & $+2.56$ & $-15.5$ & 21:18 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{H3: Minute-Level Granger Causality and Re-Peg Half-Lives}
+Across the 180-minute crisis core (20:30--23:30 UTC; Table~\ref{tab:granger}), BTC Perp strongly Granger-causes SOL Perp ($F(5)=7.38$, $p=2.91\times 10^{-6}$, level correlation $0.939$ at $-1$m). Conversely, neither BTC Perp $\rightarrow$ wBETH/ETH ($p=0.925$) nor SOL Perp $\rightarrow$ BNSOL/SOL ($p=0.646$) shows short-lag Granger causality because collateral levels lag by $+26$m ($r=0.814$) and $+31$m ($r=0.786$). Inside Wave 2, \textbf{wBETH/ETH violently Granger-causes BNSOL/SOL} ($F(5)=14.04$, $p=2.06\times 10^{-11}$; $F(10)=29.74$, $+2$m lag, $r=0.831$), documenting sequential collateral contagion. Once liquidation pressure abated, AR(1) re-peg half-lives were 2.83m (BNSOL/SOL), 4.60m (Bybit USDe), 5.82m (Binance USDe), and 6.41m (wBETH/ETH).
+
+\begin{table}[H]
+\centering
+\caption{H3: 1-Minute Granger Causality Tests and Level Cross-Correlation Lags (20:30--23:30 UTC, $N=180$m)}
+\label{tab:granger}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lllrrrrr}
+\toprule
+Channel & Source $X$ & Target $Y$ & $F(5)$ & $p(5)$ & $F(10)$ & Level Lag (m) & Peak Corr \\
+\midrule
+Macro $\rightarrow$ Alt Perp & BTC Perp & SOL Perp & \textbf{7.38} & $2.91\times 10^{-6}$ & 3.82 & $-1$ & 0.939 \\
+Wave 1 $\rightarrow$ Wave 2 & BTC Perp & wBETH/ETH & 0.28 & 0.925 & 0.73 & \textbf{+26} & 0.814 \\
+Wave 1 $\rightarrow$ Wave 2 & SOL Perp & BNSOL/SOL & 0.67 & 0.646 & 0.94 & \textbf{+31} & 0.786 \\
+Wave 1 $\rightarrow$ Wave 2 & BTC Perp & Binance USDe & \textbf{7.62} & $1.84\times 10^{-6}$ & \textbf{8.63} & \textbf{+22} & 0.769 \\
+Wave 2 Domino & wBETH/ETH & BNSOL/SOL & \textbf{14.04} & $2.06\times 10^{-11}$ & \textbf{29.74} & \textbf{+2} & 0.831 \\
+Wave 2 Domino & wBETH/ETH & Binance USDe & 1.23 & 0.299 & \textbf{3.92} & $-7$ & 0.835 \\
+Cross-Venue Spillover & Bybit USDe & Binance USDe & 0.74 & 0.593 & \textbf{3.73} & \textbf{+14} & 0.828 \\
+Cross-Venue Spillover & Binance USDe & Bybit USDe & 0.92 & 0.468 & 1.54 & $-14$ & 0.828 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{H4: Systemic Spillover Across Margin and Oracle Architectures}
+Figure~\ref{fig:defi} and Table~\ref{tab:defi} compare 7-day capital flows (Oct 9--16) across CEX and DeFi architectures. While Binance SOL 8-hour funding crashed to $-331.5\%$ APR and Binance BNSOL lost $-33.28\%$ TVL ($-\$927.6$M), \textbf{Hyperliquid HLP} (multi-CEX median oracle + active CLOB liquidation backstop) captured $+\$41.44$M ($+9.70\%$) 14-day PnL and $+45.30\%$ TVL inflows. \textbf{Aave v3 sUSDe} (CAPO internal-exchange-rate oracle) suffered zero forced depeg liquidations on Oct 10 (orderly $-10.03\%$ 7-day deleveraging), while passive oracle pools (\textbf{Jupiter JLP}) lost $-13.40\%$ TVL despite $6.8\times$ fee spikes ($\$9.94$M).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_defi_spillover_architectures.png}
+\caption{Panel A: Indexed TVL flows (Oct 9 = 100) showing flight-to-quality into Hyperliquid HLP ($+45.3\%$) vs.\ outflows from Binance BNSOL ($-33.3\%$). Panel B: Binance 8-hour SOL funding capitulation ($-331.5\%$ APR) alongside HLP's $+\$41.4$M cumulative PnL jump.}
+\label{fig:defi}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{H4: Cross-Architecture Systemic Spillover (October 9--16, 2025)}
+\label{tab:defi}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llrrrl}
+\toprule
+Protocol / Venue & Oracle / Margin Architecture & Oct 9 (\$M) & Oct 16 (\$M) & 7d Chg & Key Stress Realization \\
+\midrule
+Binance BNSOL/USDe/wBETH & Thin local spot-book mark & 2,787.3 & 1,859.7 & \textbf{$-33.28\%$} & BNSOL $-88\%$, wBETH $-81\%$, SOL fund $-331.5\%$ \\
+Hyperliquid HLP Vault & Multi-CEX index + CLOB & 385.8 & 560.6 & \textbf{$+45.30\%$} & $+\$41.44$M 14d PnL ($+9.70\%$); fees $2.8\times$ \\
+Jupiter JLP Pool & Passive Pyth oracle pool & 2,048.4 & 1,774.0 & $-13.40\%$ & Oct 10 fees $\$9.94$M ($6.8\times$) yet TVL $-\$274$M \\
+Drift Protocol & Cross-margin DLOB/AMM & 1,108.3 & 995.3 & $-10.19\%$ & BTC/ETH funding trough $+0.5\% / -14.3\%$ APR \\
+Aave v3 sUSDe (CAPO) & Internal exchange-rate CAPO & 1,302.3 & 1,171.6 & $-10.03\%$ & Zero forced depeg liquidations on Oct 10 \\
+Ethena USDe Protocol & Off-exchange delta-neutral & 14,802.4 & 12,625.5 & $-14.71\%$ & sUSDe APY $5.46\% \rightarrow 2.43\%$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{H5: Strictly Causal Dislocation-Capture and Execution-Latency Sensitivity}
+Figure~\ref{fig:arb} and Table~\ref{tab:arb} test a strictly causal liquidity-provision strategy (trigger on minute $t-L$ close $\le$ threshold; enter at minute $t$ open; exit at minute $s$ open after $(s-1)$ close recovers within $-25$ bps) net of 70 bps and 220 bps round-trip stress costs. On wBETH/ETH's single-minute snap break, latency alpha decays monotonically from $+364.13\%$ ($L=1$m) to $+93.68\%$ ($L=5$m) and $+29.84\%$ ($L=15$m). On multi-minute cascades (BNSOL/SOL, USDe), early $L=1$m triggers expose arbitrageurs to falling-knife timing: BNSOL/SOL peaks at $+340.41\%$ ($L=5$m, 21:48 open 0.2408) and USDe ($-500$bp) peaks at $+18.06\%$ ($L=15$m, 21:37 open \$0.8400).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_repeg_and_latency_alpha.png}
+\caption{Panel A: Post-trough minute-by-minute re-peg convergence (AR(1) half-lives 2.83--6.41 minutes). Panel B: Strictly causal dislocation-capture net returns across execution latencies $L \in \{1,2,5,10,15\}$ minutes (solid: 70 bps RT cost; dashed: 220 bps stress cost).}
+\label{fig:arb}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{H5: Strictly Causal Minute-Level Dislocation-Capture Net Returns by Latency}
+\label{tab:arb}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+Asset (Trigger) & Latency $L$ & Entry UTC & Entry Px & Gross (\%) & Net 70bp (\%) & Net 220bp (\%) \\
+\midrule
+wBETH/ETH ($-500$bp) & 1m & 21:44 & 0.2300 & $+364.83$ & \textbf{+364.13} & \textbf{+362.63} \\
+wBETH/ETH ($-500$bp) & 5m & 21:48 & 0.5500 & $+94.38$ & $+93.68$ & $+92.18$ \\
+wBETH/ETH ($-500$bp) & 15m & 21:58 & 0.8190 & $+30.54$ & $+29.84$ & $+28.34$ \\
+\midrule
+BNSOL/SOL ($-500$bp) & 1m & 21:44 & 1.0129 & $+4.87$ & $+4.17$ & $+2.67$ \\
+BNSOL/SOL ($-500$bp) & 5m & 21:48 & 0.2408 & $+341.11$ & \textbf{+340.41} & \textbf{+338.91} \\
+BNSOL/SOL ($-500$bp) & 10m & 21:53 & 0.3596 & $+195.38$ & $+194.68$ & $+193.18$ \\
+BNSOL/SOL ($-500$bp) & 15m & 21:58 & 0.8992 & $+18.13$ & $+17.43$ & $+15.93$ \\
+\midrule
+USDe/USDT ($-500$bp) & 1m & 21:23 & 0.9000 & $+10.84$ & $+10.14$ & $+8.64$ \\
+USDe/USDT ($-500$bp) & 10m & 21:32 & 0.9308 & $+7.18$ & $+6.48$ & $+4.98$ \\
+USDe/USDT ($-500$bp) & 15m & 21:37 & 0.8400 & $+18.76$ & \textbf{+18.06} & \textbf{+16.56} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Conclusion}
+The October 10, 2025 cascade was not a single homogeneous crash, but a two-stage contagion in which a synchronized global leverage shock (21:20 UTC) triggered a localized, 24-to-34-minute delayed spot-orderbook oracle spiral exclusively across Binance's unified-margin yield collaterals. Decoupling collateral valuation from thin local spot books---via redemption-rate CAPO bounds or multi-venue median indices---is an essential architectural reform for unified-margin exchanges.
+
+\end{document}

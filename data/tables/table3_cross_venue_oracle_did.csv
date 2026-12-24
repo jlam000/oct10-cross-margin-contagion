@@ -1,0 +1,11 @@
+spread_pair,metric_type,pre_mean_bps,wave1_mean_bps,wave2_mean_bps,post_mean_bps,did_w1_vs_pre_bps,t_w1_hac10,did_w2_vs_pre_bps,t_w2_hac10,p_w2_hac10,peak_disloc_bps,peak_utc
+Binance USDe minus Bybit USDe (Intrabar Low),Cross-Venue Oracle DiD,-0.07,-195.14,-1091.53,-5.9,-195.07,-1.75,-1091.45,-3.41,0.0006472202256260559,-3402.0,21:54
+Binance USDe minus Bybit USDe (Minute Close),Cross-Venue Oracle DiD,-0.39,-152.0,-950.2,-5.18,-151.61,-1.71,-949.81,-3.1,0.001915333828254036,-3129.0,21:44
+Binance BTC Perp minus Spot (Intrabar Low),Perp-Spot Basis,-5.06,21.85,-1.82,-4.37,26.92,1.06,3.24,0.98,0.32809322530044027,-154.8,21:19
+Binance BTC Perp minus Spot (Minute Close),Perp-Spot Basis,-4.51,5.3,-4.81,-4.02,9.81,1.05,-0.31,-0.15,0.878537545778944,-51.4,21:19
+Binance ETH Perp minus Spot (Intrabar Low),Perp-Spot Basis,-6.98,-10.78,-13.93,-8.38,-3.8,-0.21,-6.95,-0.63,0.5257144816851422,-177.7,22:02
+Binance ETH Perp minus Spot (Minute Close),Perp-Spot Basis,-6.16,5.18,-16.9,-7.5,11.34,0.73,-10.74,-0.89,0.37456388904454885,-270.8,21:56
+Binance SOL Perp minus Spot (Intrabar Low),Perp-Spot Basis,-7.36,-369.91,-81.28,-35.74,-362.55,-1.62,-73.92,-2.91,0.003600522074502308,-2111.1,21:20
+Binance SOL Perp minus Spot (Minute Close),Perp-Spot Basis,-6.73,-232.18,-77.84,-35.56,-225.45,-1.4,-71.11,-3.38,0.0007208426993773781,-1775.4,21:20
+Binance minus Bybit BTC Spot (Minute Close),Cross-Venue Spot Placebo,0.35,2.64,8.71,5.59,2.29,2.06,8.37,2.56,0.010575478314168914,-15.5,21:18
+Binance minus Bybit SOL Spot (Minute Close),Cross-Venue Spot Placebo,-0.04,161.83,91.9,24.64,161.86,1.65,91.94,8.44,3.095459220618924e-17,-37.0,21:32

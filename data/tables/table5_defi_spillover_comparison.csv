@@ -1,0 +1,7 @@
+architecture,venue_protocol,oracle_design,tvl_pre_oct9_m,tvl_oct16_m,tvl_7d_chg_pct,stress_metric
+CEX Unified-Margin Spot-Oracle (Binance),Binance USDe / BNSOL / wBETH,Thin local spot orderbook mark,2787.3,1859.7,-33.28,"BNSOL -88.0%, wBETH -81.3%, USDe -35.0%; SOL 8h fund trough -331.5% APR"
+On-Chain Active CLOB Vault (Hyperliquid),Hyperliquid HLP Vault,Multi-CEX median index + ADL backstop,385.8,560.6,45.3,+$41.44M 14d PnL (+9.70%); Oct 10 HL fees $10.00M (2.8x)
+On-Chain Passive Oracle Pool (Solana),Jupiter JLP Pool,Pyth/Edge external oracle inventory pool,2048.4,1774.0,-13.4,Oct 10 fees $9.94M (6.8x) yet TVL -$274M
+On-Chain Cross-Margin Perp DEX (Solana),Drift Protocol,Pyth oracle + cross-margin AMM/DLOB,1108.3,995.3,-10.19,BTC/ETH 8h funding trough +0.5% / -14.3% APR
+Oracle-Insulated DeFi Lending (Ethereum),Aave v3 sUSDe (CAPO Oracle),Internal sUSDe/USDe exchange-rate CAPO,1302.3,1171.6,-10.03,Zero forced depeg liquidations on Oct 10 (Oct 11 TVL $1200.4M)
+Synthetic Dollar Backing Protocol,Ethena USDe Protocol,Off-exchange custodial delta-neutral hedge,14802.4,12625.5,-14.71,sUSDe APY 5.46% (Oct 9) -> 2.43% (Oct 16)
